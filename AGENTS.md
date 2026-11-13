@@ -14,6 +14,7 @@
 
 - `app/main.py` - эндпоинты; LLM-клиент и хранилище - зависимости FastAPI (`get_llm`, `get_store`)
 - `app/prompt.py` - сборка промпта: `build_prompt(history, attachments)`
+- `app/extract.py` - текст из вложения для промпта (`text/*` и PDF через `pypdf`)
 - `app/models.py` - `Chat`, `Message`, `Attachment`; `app/schemas.py` - схемы ответов API
 - `app/llm.py` - протокол `LLMClient` и заглушка `FakeLLM` (`last_prompt` - последний промпт)
 - `app/store.py` - хранилище чатов в памяти
