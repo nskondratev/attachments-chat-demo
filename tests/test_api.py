@@ -96,6 +96,17 @@ def test_send_message_rejects_too_many_files(client: TestClient, chat_id: str) -
     assert client.get(f"/chats/{chat_id}").json()["messages"] == []
 
 
+def test_broken_pdf_does_not_break_request(client: TestClient, chat_id: str, llm: FakeLLM) -> None:
+    files = [("files", ("broken.pdf", b"%PDF-1.7\nnot really a pdf", "application/pdf"))]
+
+    response = client.post(f"/chats/{chat_id}/messages", data={"text": "Что тут?"}, files=files)
+
+    assert response.status_code == 200
+    assert llm.last_prompt is not None
+    assert "[Вложение: broken.pdf]" in llm.last_prompt
+    assert "не удалось прочитать PDF" in llm.last_prompt
+
+
 def test_prompt_includes_previous_messages(client: TestClient, chat_id: str, llm: FakeLLM) -> None:
     client.post(f"/chats/{chat_id}/messages", data={"text": "Первый вопрос"})
     client.post(f"/chats/{chat_id}/messages", data={"text": "Второй вопрос"})

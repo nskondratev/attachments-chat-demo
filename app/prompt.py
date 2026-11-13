@@ -1,4 +1,4 @@
-from app.extract import extract_text
+from app.extract import UnreadableAttachmentError, extract_text
 from app.models import Attachment, Message, Role
 
 SYSTEM_PROMPT = (
@@ -21,7 +21,10 @@ def build_prompt(history: list[Message], attachments: list[Attachment]) -> str:
 
 def _render_attachment(attachment: Attachment) -> str:
     header = f"[Вложение: {attachment.filename}]"
-    text = extract_text(attachment)
+    try:
+        text = extract_text(attachment)
+    except UnreadableAttachmentError as exc:
+        return f"{header}\n({exc})"
     if text is None:
         return f"{header}\n(содержимое не поддерживается: {attachment.content_type})"
     return f"{header}\n{_truncate(text)}"
